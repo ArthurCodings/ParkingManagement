@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.admin.mapper.AdminParkingSpaceMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ParkingSpaceResultMap" type="syx.user.entity.ParkingSpace">
+        <id column="id" property="id"/>
+        <result column="space_no" property="spaceNo"/>
+        <result column="space_name" property="spaceName"/>
+        <result column="space_type" property="spaceType"/>
+        <result column="area" property="area"/>
+        <result column="price_per_hour" property="pricePerHour"/>
+        <result column="status" property="status"/>
+        <result column="description" property="description"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 插入车位 -->
+    <insert id="insertParkingSpace">
+        INSERT INTO parking_space (space_no, space_name, space_type, area, price_per_hour, status, description)
+        VALUES (#{spaceNo}, #{spaceName}, #{spaceType}, #{area}, #{pricePerHour}, 'available', #{description})
+    </insert>
+
+    <!-- 根据车位编号查询车位 -->
+    <select id="selectBySpaceNo" resultMap="ParkingSpaceResultMap">
+        SELECT * FROM parking_space WHERE space_no = #{spaceNo}
+    </select>
+
+    <!-- 查询所有车位列表 -->
+    <select id="selectParkingSpaceList" resultMap="ParkingSpaceResultMap">
+        SELECT * FROM parking_space
+        WHERE 1=1
+        <if test="area != null and area != ''">
+            AND area = #{area}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="spaceType != null and spaceType != ''">
+            AND space_type = #{spaceType}
+        </if>
+        ORDER BY space_no ASC
+    </select>
+
+    <!-- 更新车位信息 -->
+    <update id="updateParkingSpace">
+        UPDATE parking_space
+        <set>
+            <if test="spaceName != null and spaceName != ''">
+                space_name = #{spaceName},
+            </if>
+            <if test="spaceType != null and spaceType != ''">
+                space_type = #{spaceType},
+            </if>
+            <if test="area != null and area != ''">
+                area = #{area},
+            </if>
+            <if test="pricePerHour != null">
+                price_per_hour = #{pricePerHour},
+            </if>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE space_no = #{spaceNo}
+    </update>
+
+    <!-- 更新车位状态 -->
+    <update id="updateParkingSpaceStatus">
+        UPDATE parking_space SET status = #{status}, update_time = NOW()
+        WHERE space_no = #{spaceNo}
+    </update>
+
+    <!-- 删除车位 -->
+    <delete id="deleteParkingSpace">
+        DELETE FROM parking_space WHERE space_no = #{spaceNo}
+    </delete>
+
+    <!-- 统计车位状态分布 -->
+    <select id="countParkingSpacesByStatus" resultType="map">
+        SELECT status, COUNT(*) as count
+        FROM parking_space
+        GROUP BY status
+    </select>
+
+    <!-- 统计车位总数 -->
+    <select id="countTotalSpaces" resultType="int">
+        SELECT COUNT(*) FROM parking_space
+    </select>
+
+    <!-- 根据状态统计车位数量 -->
+    <select id="countSpacesByStatus" resultType="int">
+        SELECT COUNT(*) FROM parking_space WHERE status = #{status}
+    </select>
+
+</mapper>
+

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.admin.mapper.AdminRechargeCardMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="RechargeCardResultMap" type="syx.user.entity.RechargeCard">
+        <id column="id" property="id"/>
+        <result column="card_no" property="cardNo"/>
+        <result column="amount" property="amount"/>
+        <result column="status" property="status"/>
+        <result column="used_by_user_id" property="usedByUserId"/>
+        <result column="used_time" property="usedTime"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="expire_time" property="expireTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 插入充值卡 -->
+    <insert id="insertRechargeCard">
+        INSERT INTO recharge_card (card_no, amount, status, created_by, expire_time)
+        VALUES (#{cardNo}, #{amount}, 'unused', #{createdBy}, #{expireTime})
+    </insert>
+
+    <!-- 根据卡号查询充值卡 -->
+    <select id="selectByCardNo" resultMap="RechargeCardResultMap">
+        SELECT * FROM recharge_card WHERE card_no = #{cardNo}
+    </select>
+
+    <!-- 查询充值卡列表（包含用户姓名） -->
+    <select id="selectRechargeCardList" resultType="map">
+        SELECT 
+            rc.*,
+            u1.real_name as used_by_user_name,
+            u2.real_name as created_by_name
+        FROM recharge_card rc
+        LEFT JOIN user u1 ON rc.used_by_user_id = u1.user_id
+        LEFT JOIN user u2 ON rc.created_by = u2.user_id
+        WHERE 1=1
+        <if test="query.cardNo != null and query.cardNo != ''">
+            AND rc.card_no LIKE CONCAT('%', #{query.cardNo}, '%')
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND rc.status = #{query.status}
+        </if>
+        <if test="query.usedByUserId != null and query.usedByUserId != ''">
+            AND rc.used_by_user_id = #{query.usedByUserId}
+        </if>
+        ORDER BY rc.create_time DESC
+    </select>
+
+    <!-- 更新充值卡状态 -->
+    <update id="updateRechargeCardStatus">
+        UPDATE recharge_card SET status = #{status}, update_time = NOW()
+        WHERE card_no = #{cardNo}
+    </update>
+
+    <!-- 删除充值卡 -->
+    <delete id="deleteRechargeCard">
+        DELETE FROM recharge_card 
+        WHERE card_no = #{cardNo} AND status = 'unused'
+    </delete>
+
+    <!-- 统计充值卡数量 -->
+    <select id="countRechargeCards" resultType="int">
+        SELECT COUNT(*) FROM recharge_card
+        <if test="status != null and status != ''">
+            WHERE status = #{status}
+        </if>
+    </select>
+
+</mapper>
+

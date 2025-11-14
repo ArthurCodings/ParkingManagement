@@ -1,0 +1,664 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "停车场管理系统 - 认证管理模块API",
+    "description": "基于Spring Boot + Vue的停车场管理系统认证管理模块API接口文档\n\n## 模块概述\n认证管理模块负责用户登录、注册、令牌验证等核心认证功能。\n支持管理员、普通用户两种角色登录。\n\n## 认证说明\n- 系统采用JWT令牌认证\n- 登录成功后，请在请求头中携带 Authorization: Bearer {token}\n- **注意：令牌前面必须加上 Bearer 前缀，中间用空格分隔**\n- 令牌有效期为7天（604800000毫秒）\n\n## 密码说明\n- 系统采用明文密码存储和验证（简化实现）\n- 生产环境建议使用加密方式\n\n## 测试账号\n- 管理员：13800138000 / admin123\n- 普通用户：13912345678 / 123456\n- 更多测试账号请参考数据库初始化数据",
+    "version": "1.0.0",
+    "contact": {
+      "name": "停车场管理系统开发团队",
+      "email": "developer@parking.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发服务器"
+    }
+  ],
+  "tags": [
+    {
+      "name": "认证模块",
+      "description": "用户登录、注册、令牌验证等认证相关接口"
+    }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "认证模块"
+        ],
+        "summary": "用户登录",
+        "description": "支持管理员、普通用户登录，使用手机号+明文密码验证。登录成功后返回JWT令牌。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "admin": {
+                  "summary": "管理员登录",
+                  "value": {
+                    "phone": "13800138000",
+                    "password": "admin123"
+                  }
+                },
+                "user": {
+                  "summary": "普通用户登录",
+                  "value": {
+                    "phone": "13912345678",
+                    "password": "123456"
+                  }
+                },
+                "user2": {
+                  "summary": "普通用户2登录",
+                  "value": {
+                    "phone": "13923456789",
+                    "password": "123456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "登录成功"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginResponse"
+                    }
+                  }
+                },
+                "examples": {
+                  "adminSuccess": {
+                    "summary": "管理员登录成功示例",
+                    "value": {
+                      "code": 200,
+                      "message": "登录成功",
+                      "data": {
+                        "token": "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySWQiOiIxMDAwMDAwMDEiLCJwaG9uZSI6IjEzODAwMTM4MDAwIiwicm9sZSI6ImFkbWluIiwic3ViIjoiMTAwMDAwMDAxIiwiaWF0IjoxNzI5NDM1MjAwLCJleHAiOjE3MzAwNDAwMDB9.example",
+                        "userId": "100000001",
+                        "realName": "系统管理员",
+                        "phone": "13800138000",
+                        "licensePlate": "京A88888",
+                        "balance": 10000.00,
+                        "role": "admin",
+                        "status": "normal"
+                      }
+                    }
+                  },
+                  "userSuccess": {
+                    "summary": "普通用户登录成功示例",
+                    "value": {
+                      "code": 200,
+                      "message": "登录成功",
+                      "data": {
+                        "token": "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySWQiOiIyMDAwMDAwMDEiLCJwaG9uZSI6IjEzOTEyMzQ1Njc4Iiwicm9sZSI6InVzZXIiLCJzdWIiOiIyMDAwMDAwMDEiLCJpYXQiOjE3Mjk0MzUyMDAsImV4cCI6MTczMDA0MDAwMH0.example",
+                        "userId": "200000001",
+                        "realName": "张三",
+                        "phone": "13912345678",
+                        "licensePlate": "京A12345",
+                        "balance": 500.00,
+                        "role": "user",
+                        "status": "normal"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1001": {
+            "description": "用户不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "userNotExist": {
+                    "summary": "用户不存在",
+                    "value": {
+                      "code": 1001,
+                      "message": "用户不存在",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1004": {
+            "description": "密码错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "passwordError": {
+                    "summary": "密码错误",
+                    "value": {
+                      "code": 1004,
+                      "message": "密码错误",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1005": {
+            "description": "账户已被冻结",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "accountFrozen": {
+                    "summary": "账户已被冻结",
+                    "value": {
+                      "code": 1005,
+                      "message": "账户已被冻结，请联系管理员",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "validationError": {
+                    "summary": "参数校验失败",
+                    "value": {
+                      "code": 400,
+                      "message": "手机号格式不正确",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "认证模块"
+        ],
+        "summary": "用户注册",
+        "description": "新用户注册，注册成功后自动登录并返回JWT令牌。系统会自动生成9位数字用户ID（从200000001开始），并根据身份证号计算年龄。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              },
+              "examples": {
+                "withEmail": {
+                  "summary": "带邮箱的注册",
+                  "value": {
+                    "phone": "13900000001",
+                    "password": "123456",
+                    "confirmPassword": "123456",
+                    "realName": "测试用户",
+                    "idCard": "110101200001011234",
+                    "gender": "男",
+                    "email": "test@example.com",
+                    "licensePlate": "京A00001"
+                  }
+                },
+                "withoutEmail": {
+                  "summary": "不带邮箱的注册",
+                  "value": {
+                    "phone": "13900000002",
+                    "password": "123456",
+                    "confirmPassword": "123456",
+                    "realName": "测试用户2",
+                    "idCard": "110101199901011234",
+                    "gender": "女",
+                    "licensePlate": "京B00002"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "注册成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "注册成功"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginResponse"
+                    }
+                  }
+                },
+                "examples": {
+                  "registerSuccess": {
+                    "summary": "注册成功示例",
+                    "value": {
+                      "code": 200,
+                      "message": "注册成功",
+                      "data": {
+                        "token": "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySWQiOiIyMDAwMDAwMDgiLCJwaG9uZSI6IjEzOTAwMDAwMDAxIiwicm9sZSI6InVzZXIiLCJzdWIiOiIyMDAwMDAwMDgiLCJpYXQiOjE3Mjk0MzUyMDAsImV4cCI6MTczMDA0MDAwMH0.example",
+                        "userId": "200000008",
+                        "realName": "测试用户",
+                        "phone": "13900000001",
+                        "licensePlate": "京A00001",
+                        "balance": 0.00,
+                        "role": "user",
+                        "status": "normal"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1002": {
+            "description": "手机号已被注册",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "phoneExist": {
+                    "summary": "手机号已存在",
+                    "value": {
+                      "code": 1002,
+                      "message": "手机号已被注册",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1003": {
+            "description": "邮箱已被使用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "emailExist": {
+                    "summary": "邮箱已被使用",
+                    "value": {
+                      "code": 1003,
+                      "message": "邮箱已被使用",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1006": {
+            "description": "两次密码不一致",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "passwordNotMatch": {
+                    "summary": "两次密码不一致",
+                    "value": {
+                      "code": 1006,
+                      "message": "两次输入的密码不一致",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "phoneFormat": {
+                    "summary": "手机号格式错误",
+                    "value": {
+                      "code": 400,
+                      "message": "手机号格式不正确",
+                      "data": null
+                    }
+                  },
+                  "idCardFormat": {
+                    "summary": "身份证号格式错误",
+                    "value": {
+                      "code": 400,
+                      "message": "身份证号格式不正确",
+                      "data": null
+                    }
+                  },
+                  "licensePlateFormat": {
+                    "summary": "车牌号格式错误",
+                    "value": {
+                      "code": 400,
+                      "message": "车牌号格式不正确",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/test": {
+      "get": {
+        "tags": [
+          "认证模块"
+        ],
+        "summary": "JWT令牌验证测试",
+        "description": "测试接口，用于验证JWT令牌是否有效。需要携带有效的JWT令牌才能访问。\n\n**重要提示：** 请求头中的 Authorization 值必须是 `Bearer {token}` 格式，Bearer和token之间有一个空格。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "JWT访问令牌，格式：Bearer {token}（注意Bearer后面有空格）",
+            "schema": {
+              "type": "string",
+              "example": "Bearer eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySWQiOiIyMDAwMDAwMDEiLCJwaG9uZSI6IjEzOTEyMzQ1Njc4Iiwicm9sZSI6InVzZXIiLCJzdWIiOiIyMDAwMDAwMDEiLCJpYXQiOjE3Mjk0MzUyMDAsImV4cCI6MTczMDA0MDAwMH0.example"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "验证成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "操作成功"
+                    },
+                    "data": {
+                      "type": "string",
+                      "example": "您已通过身份认证"
+                    }
+                  }
+                },
+                "examples": {
+                  "success": {
+                    "summary": "JWT令牌验证成功",
+                    "value": {
+                      "code": 200,
+                      "message": "操作成功",
+                      "data": "您已通过身份认证"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "未授权",
+                    "value": {
+                      "code": 401,
+                      "message": "未授权，请先登录",
+                      "data": null
+                    }
+                  },
+                  "tokenInvalid": {
+                    "summary": "Token无效",
+                    "value": {
+                      "code": 2001,
+                      "message": "Token无效",
+                      "data": null
+                    }
+                  },
+                  "tokenExpired": {
+                    "summary": "Token已过期",
+                    "value": {
+                      "code": 2002,
+                      "message": "Token已过期，请重新登录",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT令牌认证，格式：Bearer {token}（注意Bearer后面有空格）"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "phone",
+          "password"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "手机号（用于登录）",
+            "pattern": "^1[3-9]\\d{9}$",
+            "example": "13912345678",
+            "minLength": 11,
+            "maxLength": 11
+          },
+          "password": {
+            "type": "string",
+            "description": "密码（明文）",
+            "example": "123456",
+            "minLength": 1
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "phone",
+          "password",
+          "confirmPassword",
+          "realName",
+          "idCard",
+          "gender",
+          "licensePlate"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "手机号（必填，用于登录）",
+            "pattern": "^1[3-9]\\d{9}$",
+            "example": "13900000001",
+            "minLength": 11,
+            "maxLength": 11
+          },
+          "password": {
+            "type": "string",
+            "description": "密码（必填，明文存储）",
+            "example": "123456",
+            "minLength": 1
+          },
+          "confirmPassword": {
+            "type": "string",
+            "description": "确认密码（必填，需与password一致）",
+            "example": "123456",
+            "minLength": 1
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名（必填）",
+            "example": "测试用户",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "idCard": {
+            "type": "string",
+            "description": "身份证号（必填，18位，用于自动计算年龄）",
+            "pattern": "^[1-9]\\d{5}(18|19|20)\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{3}[0-9Xx]$",
+            "example": "110101200001011234",
+            "minLength": 18,
+            "maxLength": 18
+          },
+          "gender": {
+            "type": "string",
+            "description": "性别（必填：男或女）",
+            "enum": [
+              "男",
+              "女"
+            ],
+            "example": "男"
+          },
+          "email": {
+            "type": "string",
+            "description": "邮箱（可选，如填写需符合邮箱格式且唯一）",
+            "format": "email",
+            "example": "test@example.com",
+            "nullable": true
+          },
+          "licensePlate": {
+            "type": "string",
+            "description": "车牌号（必填）",
+            "pattern": "^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领][A-Z][A-Z0-9]{5,6}$",
+            "example": "京A00001"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT访问令牌（使用时需要在前面加上 Bearer 前缀）"
+          },
+          "userId": {
+            "type": "string",
+            "description": "用户ID（9位数字）"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号"
+          },
+          "licensePlate": {
+            "type": "string",
+            "description": "车牌号"
+          },
+          "balance": {
+            "type": "number",
+            "format": "decimal",
+            "description": "账户余额（元）"
+          },
+          "role": {
+            "type": "string",
+            "description": "用户角色",
+            "enum": [
+              "admin",
+              "user"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "账户状态",
+            "enum": [
+              "normal",
+              "frozen"
+            ]
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "错误消息"
+          },
+          "data": {
+            "type": "null",
+            "description": "错误时data为null",
+            "example": null
+          }
+        }
+      }
+    }
+  }
+}
+

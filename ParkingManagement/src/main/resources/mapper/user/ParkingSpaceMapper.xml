@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="syx.user.mapper.ParkingSpaceMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="ParkingSpaceResultMap" type="syx.user.entity.ParkingSpace">
+        <id property="id" column="id"/>
+        <result property="spaceNo" column="space_no"/>
+        <result property="spaceName" column="space_name"/>
+        <result property="spaceType" column="space_type"/>
+        <result property="area" column="area"/>
+        <result property="pricePerHour" column="price_per_hour"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    
+    <!-- 根据车位编号查询 -->
+    <select id="selectBySpaceNo" resultMap="ParkingSpaceResultMap">
+        SELECT * FROM parking_space WHERE space_no = #{spaceNo}
+    </select>
+    
+    <!-- 查询车位列表（支持筛选） -->
+    <select id="selectList" resultMap="ParkingSpaceResultMap">
+        SELECT * FROM parking_space
+        <where>
+            <if test="query.area != null and query.area != ''">
+                AND area = #{query.area}
+            </if>
+            <if test="query.status != null and query.status != ''">
+                AND status = #{query.status}
+            </if>
+            <if test="query.spaceType != null and query.spaceType != ''">
+                AND space_type = #{query.spaceType}
+            </if>
+            <if test="query.minPrice != null">
+                AND price_per_hour &gt;= #{query.minPrice}
+            </if>
+            <if test="query.maxPrice != null">
+                AND price_per_hour &lt;= #{query.maxPrice}
+            </if>
+        </where>
+        ORDER BY area, space_no
+    </select>
+    
+    <!-- 查询所有空闲车位 -->
+    <select id="selectAvailableSpaces" resultMap="ParkingSpaceResultMap">
+        SELECT * FROM parking_space WHERE status = 'available' ORDER BY area, space_no
+    </select>
+    
+    <!-- 更新车位状态 -->
+    <update id="updateStatus">
+        UPDATE parking_space SET status = #{status} WHERE space_no = #{spaceNo}
+    </update>
+    
+</mapper>
+

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="syx.user.mapper.ParkingRecordMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="ParkingRecordResultMap" type="syx.user.entity.ParkingRecord">
+        <id property="id" column="id"/>
+        <result property="recordNo" column="record_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="spaceNo" column="space_no"/>
+        <result property="licensePlate" column="license_plate"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="plannedHours" column="planned_hours"/>
+        <result property="actualHours" column="actual_hours"/>
+        <result property="plannedFee" column="planned_fee"/>
+        <result property="actualFee" column="actual_fee"/>
+        <result property="overtimeFee" column="overtime_fee"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    
+    <!-- 插入停车记录 -->
+    <insert id="insert">
+        INSERT INTO parking_record (
+            record_no, user_id, space_no, license_plate, start_time, 
+            planned_hours, planned_fee, status, remark
+        ) VALUES (
+            #{recordNo}, #{userId}, #{spaceNo}, #{licensePlate}, #{startTime},
+            #{plannedHours}, #{plannedFee}, #{status}, #{remark}
+        )
+    </insert>
+    
+    <!-- 根据记录编号查询 -->
+    <select id="selectByRecordNo" resultMap="ParkingRecordResultMap">
+        SELECT * FROM parking_record WHERE record_no = #{recordNo}
+    </select>
+    
+    <!-- 查询用户当前正在进行的停车记录 -->
+    <select id="selectCurrentParkingByUserId" resultMap="ParkingRecordResultMap">
+        SELECT * FROM parking_record 
+        WHERE user_id = #{userId} AND status = 'parking'
+        ORDER BY start_time DESC
+        LIMIT 1
+    </select>
+    
+    <!-- 查询用户的停车记录列表 -->
+    <select id="selectListByUserId" resultMap="ParkingRecordResultMap">
+        SELECT * FROM parking_record 
+        WHERE user_id = #{userId}
+        ORDER BY start_time DESC
+    </select>
+    
+    <!-- 更新停车记录 -->
+    <update id="update">
+        UPDATE parking_record 
+        SET planned_hours = #{plannedHours},
+            planned_fee = #{plannedFee},
+            status = #{status},
+            remark = #{remark}
+        WHERE record_no = #{recordNo}
+    </update>
+    
+    <!-- 结束停车 -->
+    <update id="endParking">
+        UPDATE parking_record 
+        SET end_time = #{endTime},
+            actual_hours = #{actualHours},
+            actual_fee = #{actualFee},
+            overtime_fee = #{overtimeFee},
+            status = #{status},
+            remark = #{remark}
+        WHERE record_no = #{recordNo}
+    </update>
+    
+</mapper>
+

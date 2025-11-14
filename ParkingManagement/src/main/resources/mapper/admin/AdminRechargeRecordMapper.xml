@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.admin.mapper.AdminRechargeRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="RechargeRecordResultMap" type="syx.user.entity.RechargeRecord">
+        <id column="id" property="id"/>
+        <result column="record_no" property="recordNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="card_no" property="cardNo"/>
+        <result column="amount" property="amount"/>
+        <result column="balance_before" property="balanceBefore"/>
+        <result column="balance_after" property="balanceAfter"/>
+        <result column="recharge_time" property="rechargeTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 插入充值记录 -->
+    <insert id="insertRechargeRecord">
+        INSERT INTO recharge_record (record_no, user_id, card_no, amount, balance_before, balance_after, recharge_time)
+        VALUES (#{recordNo}, #{userId}, #{cardNo}, #{amount}, #{balanceBefore}, #{balanceAfter}, #{rechargeTime})
+    </insert>
+
+    <!-- 查询充值记录列表（包含用户姓名） -->
+    <select id="selectRechargeRecordList" resultType="map">
+        SELECT 
+            rr.*,
+            u.real_name as user_name
+        FROM recharge_record rr
+        LEFT JOIN user u ON rr.user_id = u.user_id
+        WHERE 1=1
+        <if test="query.userId != null and query.userId != ''">
+            AND rr.user_id = #{query.userId}
+        </if>
+        <if test="query.startTime != null">
+            AND rr.recharge_time &gt;= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND rr.recharge_time &lt;= #{query.endTime}
+        </if>
+        ORDER BY rr.recharge_time DESC
+    </select>
+
+    <!-- 根据用户ID查询充值记录 -->
+    <select id="selectByUserId" resultType="map">
+        SELECT 
+            rr.*,
+            u.real_name as user_name
+        FROM recharge_record rr
+        LEFT JOIN user u ON rr.user_id = u.user_id
+        WHERE rr.user_id = #{userId}
+        ORDER BY rr.recharge_time DESC
+    </select>
+
+    <!-- 统计充值总额 -->
+    <select id="sumRechargeAmount" resultType="map">
+        SELECT 
+            COUNT(*) as count,
+            COALESCE(SUM(amount), 0) as total_amount
+        FROM recharge_record
+        WHERE 1=1
+        <if test="startTime != null and startTime != ''">
+            AND recharge_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND recharge_time &lt;= #{endTime}
+        </if>
+    </select>
+
+</mapper>
+

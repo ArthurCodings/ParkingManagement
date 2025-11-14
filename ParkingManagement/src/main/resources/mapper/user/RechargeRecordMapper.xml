@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="syx.user.mapper.RechargeRecordMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="RechargeRecordResultMap" type="syx.user.entity.RechargeRecord">
+        <id property="id" column="id"/>
+        <result property="recordNo" column="record_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="cardNo" column="card_no"/>
+        <result property="amount" column="amount"/>
+        <result property="balanceBefore" column="balance_before"/>
+        <result property="balanceAfter" column="balance_after"/>
+        <result property="rechargeTime" column="recharge_time"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    
+    <!-- 插入充值记录 -->
+    <insert id="insert">
+        INSERT INTO recharge_record (
+            record_no, user_id, card_no, amount, 
+            balance_before, balance_after, recharge_time
+        ) VALUES (
+            #{recordNo}, #{userId}, #{cardNo}, #{amount},
+            #{balanceBefore}, #{balanceAfter}, #{rechargeTime}
+        )
+    </insert>
+    
+    <!-- 查询用户的充值记录列表 -->
+    <select id="selectListByUserId" resultMap="RechargeRecordResultMap">
+        SELECT * FROM recharge_record 
+        WHERE user_id = #{userId}
+        ORDER BY recharge_time DESC
+    </select>
+    
+</mapper>
+

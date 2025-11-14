@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.admin.mapper.AdminParkingRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ParkingRecordResultMap" type="syx.user.entity.ParkingRecord">
+        <id column="id" property="id"/>
+        <result column="record_no" property="recordNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="space_no" property="spaceNo"/>
+        <result column="license_plate" property="licensePlate"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="planned_hours" property="plannedHours"/>
+        <result column="actual_hours" property="actualHours"/>
+        <result column="planned_fee" property="plannedFee"/>
+        <result column="actual_fee" property="actualFee"/>
+        <result column="overtime_fee" property="overtimeFee"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询停车记录列表（包含用户姓名和车位名称） -->
+    <select id="selectParkingRecordList" resultType="map">
+        SELECT 
+            pr.*,
+            u.real_name as user_name,
+            ps.space_name as space_name
+        FROM parking_record pr
+        LEFT JOIN user u ON pr.user_id = u.user_id
+        LEFT JOIN parking_space ps ON pr.space_no = ps.space_no
+        WHERE 1=1
+        <if test="query.userId != null and query.userId != ''">
+            AND pr.user_id = #{query.userId}
+        </if>
+        <if test="query.spaceNo != null and query.spaceNo != ''">
+            AND pr.space_no = #{query.spaceNo}
+        </if>
+        <if test="query.licensePlate != null and query.licensePlate != ''">
+            AND pr.license_plate LIKE CONCAT('%', #{query.licensePlate}, '%')
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND pr.status = #{query.status}
+        </if>
+        <if test="query.startTimeBegin != null">
+            AND pr.start_time &gt;= #{query.startTimeBegin}
+        </if>
+        <if test="query.startTimeEnd != null">
+            AND pr.start_time &lt;= #{query.startTimeEnd}
+        </if>
+        ORDER BY pr.start_time DESC
+    </select>
+
+    <!-- 根据记录编号查询停车记录 -->
+    <select id="selectByRecordNo" resultMap="ParkingRecordResultMap">
+        SELECT * FROM parking_record WHERE record_no = #{recordNo}
+    </select>
+
+    <!-- 查询当前正在停车的记录列表 -->
+    <select id="selectCurrentParkingList" resultType="map">
+        SELECT 
+            pr.*,
+            u.real_name as user_name,
+            ps.space_name as space_name
+        FROM parking_record pr
+        LEFT JOIN user u ON pr.user_id = u.user_id
+        LEFT JOIN parking_space ps ON pr.space_no = ps.space_no
+        WHERE pr.status = 'parking'
+        ORDER BY pr.start_time ASC
+    </select>
+
+    <!-- 更新停车记录 -->
+    <update id="updateParkingRecord">
+        UPDATE parking_record
+        <set>
+            <if test="endTime != null">
+                end_time = #{endTime},
+            </if>
+            <if test="actualHours != null">
+                actual_hours = #{actualHours},
+            </if>
+            <if test="actualFee != null">
+                actual_fee = #{actualFee},
+            </if>
+            <if test="overtimeFee != null">
+                overtime_fee = #{overtimeFee},
+            </if>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE record_no = #{recordNo}
+    </update>
+
+    <!-- 统计今日停车用户数 -->
+    <select id="countTodayParkingUsers" resultType="int">
+        SELECT COUNT(DISTINCT user_id) 
+        FROM parking_record
+        WHERE DATE(start_time) = CURDATE()
+    </select>
+
+    <!-- 统计当前占用车位数 -->
+    <select id="countCurrentOccupiedSpaces" resultType="int">
+        SELECT COUNT(*) 
+        FROM parking_record
+        WHERE status = 'parking'
+    </select>
+
+    <!-- 按日期统计停车记录 -->
+    <select id="countParkingByDate" resultType="map">
+        SELECT 
+            DATE(start_time) as date,
+            COUNT(*) as count,
+            COUNT(DISTINCT user_id) as user_count
+        FROM parking_record
+        WHERE DATE(start_time) BETWEEN #{startDate} AND #{endDate}
+        GROUP BY DATE(start_time)
+        ORDER BY date DESC
+    </select>
+
+</mapper>
+

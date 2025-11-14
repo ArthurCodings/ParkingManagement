@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.admin.mapper.AdminAnnouncementMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="AnnouncementResultMap" type="syx.user.entity.Announcement">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="status" property="status"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 插入公告 -->
+    <insert id="insertAnnouncement">
+        INSERT INTO announcement (title, content, type, status, publish_time, created_by)
+        VALUES (#{title}, #{content}, #{type}, 'published', NOW(), #{createdBy})
+    </insert>
+
+    <!-- 根据ID查询公告 -->
+    <select id="selectById" resultMap="AnnouncementResultMap">
+        SELECT * FROM announcement WHERE id = #{id}
+    </select>
+
+    <!-- 查询公告列表（包含创建者姓名） -->
+    <select id="selectAnnouncementList" resultType="map">
+        SELECT 
+            a.*,
+            u.real_name as created_by_name
+        FROM announcement a
+        LEFT JOIN user u ON a.created_by = u.user_id
+        WHERE 1=1
+        <if test="type != null and type != ''">
+            AND a.type = #{type}
+        </if>
+        <if test="status != null and status != ''">
+            AND a.status = #{status}
+        </if>
+        ORDER BY a.publish_time DESC
+    </select>
+
+    <!-- 更新公告 -->
+    <update id="updateAnnouncement">
+        UPDATE announcement
+        <set>
+            <if test="title != null and title != ''">
+                title = #{title},
+            </if>
+            <if test="content != null and content != ''">
+                content = #{content},
+            </if>
+            <if test="type != null and type != ''">
+                type = #{type},
+            </if>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除公告 -->
+    <delete id="deleteAnnouncement">
+        DELETE FROM announcement WHERE id = #{id}
+    </delete>
+
+    <!-- 统计公告数量 -->
+    <select id="countAnnouncements" resultType="int">
+        SELECT COUNT(*) FROM announcement
+        <if test="status != null and status != ''">
+            WHERE status = #{status}
+        </if>
+    </select>
+
+</mapper>
+

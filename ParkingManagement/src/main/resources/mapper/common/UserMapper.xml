@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.common.login.mapper.UserMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="syx.common.login.entity.User">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="password" property="password" jdbcType="VARCHAR"/>
+        <result column="real_name" property="realName" jdbcType="VARCHAR"/>
+        <result column="id_card" property="idCard" jdbcType="VARCHAR"/>
+        <result column="gender" property="gender" jdbcType="VARCHAR"/>
+        <result column="age" property="age" jdbcType="INTEGER"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="license_plate" property="licensePlate" jdbcType="VARCHAR"/>
+        <result column="balance" property="balance" jdbcType="DECIMAL"/>
+        <result column="role" property="role" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, user_id, phone, password, real_name, id_card, gender, age, 
+        email, license_plate, balance, role, status, create_time, update_time
+    </sql>
+    
+    <!-- 根据手机号查询用户 -->
+    <select id="selectByPhone" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user
+        WHERE phone = #{phone}
+    </select>
+    
+    <!-- 根据用户ID查询用户 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user
+        WHERE user_id = #{userId}
+    </select>
+    
+    <!-- 根据邮箱查询用户 -->
+    <select id="selectByEmail" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user
+        WHERE email = #{email}
+    </select>
+    
+    <!-- 插入新用户 -->
+    <insert id="insert" parameterType="syx.common.login.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user (
+            user_id, phone, password, real_name, id_card, gender, age,
+            email, license_plate, balance, role, status
+        ) VALUES (
+            #{userId}, #{phone}, #{password}, #{realName}, #{idCard}, #{gender}, #{age},
+            #{email}, #{licensePlate}, #{balance}, #{role}, #{status}
+        )
+    </insert>
+    
+    <!-- 根据主键ID更新用户信息 -->
+    <update id="updateById" parameterType="syx.common.login.entity.User">
+        UPDATE user
+        <set>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="licensePlate != null">license_plate = #{licensePlate},</if>
+            <if test="balance != null">balance = #{balance},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 查询当前最大的用户ID -->
+    <select id="selectMaxUserId" resultType="string">
+        SELECT MAX(user_id) FROM user WHERE role = 'user'
+    </select>
+    
+    <!-- 更新用户余额 -->
+    <update id="updateBalance">
+        UPDATE user SET balance = #{balance} WHERE user_id = #{userId}
+    </update>
+    
+    <!-- 更新用户密码 -->
+    <update id="updatePassword">
+        UPDATE user SET password = #{password} WHERE user_id = #{userId}
+    </update>
+    
+</mapper>
+

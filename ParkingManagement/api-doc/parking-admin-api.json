@@ -1,0 +1,1447 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "停车场管理系统 - 管理员模块API",
+    "description": "基于Spring Boot + Vue的停车场管理系统管理员模块API接口文档\n\n## 模块概述\n管理员模块包含管理员的所有功能，包括用户管理、车位管理、停车记录管理、财务管理（充值卡、充值记录、消费记录）、公告管理和仪表板统计等。\n\n## 认证说明\n- 所有接口都需要JWT令牌认证\n- 请在请求头中携带 Authorization: Bearer {token}\n- **注意：令牌前面必须加上 Bearer 前缀，中间用空格分隔**\n- 令牌有效期为7天（604800000毫秒）\n- 请先调用登录接口获取令牌\n- **管理员接口需要管理员角色权限（role=admin）**\n\n## 测试账号\n- 管理员账号：13800138000 / admin123 (用户ID: 100000001)\n\n## 业务规则\n- 只有管理员账号可以访问管理员模块所有接口\n- 管理员可以管理所有用户信息、车位信息、停车记录等\n- 管理员可以创建充值卡、查看财务数据\n- 管理员可以发布和管理系统公告",
+    "version": "1.0.0",
+    "contact": {
+      "name": "停车场管理系统开发团队",
+      "email": "developer@parking.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发服务器"
+    }
+  ],
+  "tags": [
+    {
+      "name": "仪表板",
+      "description": "管理员首页仪表板统计数据"
+    },
+    {
+      "name": "用户管理",
+      "description": "管理员对用户的管理功能"
+    },
+    {
+      "name": "车位管理",
+      "description": "管理员对车位的管理功能"
+    },
+    {
+      "name": "停车记录管理",
+      "description": "管理员对停车记录的管理功能"
+    },
+    {
+      "name": "财务管理",
+      "description": "管理员对财务相关的管理功能，包括充值卡、充值记录、消费记录等"
+    },
+    {
+      "name": "公告管理",
+      "description": "管理员对系统公告的管理功能"
+    }
+  ],
+  "paths": {
+    "/api/admin/dashboard/statistics": {
+      "get": {
+        "tags": ["仪表板"],
+        "summary": "获取仪表板统计数据",
+        "description": "获取管理员首页的各项统计数据，包括今日停车用户数、当前占用车位数、今日收入、车位状态分布、用户状态分布等。",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {"$ref": "#/components/schemas/DashboardStatistics"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "查询用户列表",
+        "description": "查询用户列表，支持按用户ID、手机号、姓名、车牌号、状态等条件筛选。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "phone",
+            "in": "query",
+            "description": "手机号（模糊查询）",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "realName",
+            "in": "query",
+            "description": "真实姓名（模糊查询）",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "licensePlate",
+            "in": "query",
+            "description": "车牌号（模糊查询）",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "账户状态",
+            "schema": {
+              "type": "string",
+              "enum": ["normal", "frozen"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/UserManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{userId}": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "查询用户详情",
+        "description": "根据用户ID查询用户详细信息。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "用户ID",
+            "schema": {"type": "string", "example": "200000001"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {"$ref": "#/components/schemas/UserManage"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "更新用户信息",
+        "description": "管理员更新用户基本信息，包括姓名、邮箱、车牌号、余额、状态等。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "用户ID",
+            "schema": {"type": "string", "example": "200000001"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UpdateUserRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "更新成功"},
+                    "data": {"type": "string", "example": "更新成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{userId}/password": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "重置用户密码",
+        "description": "管理员重置用户密码。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "用户ID",
+            "schema": {"type": "string", "example": "200000001"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ResetPasswordRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "重置成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "密码重置成功"},
+                    "data": {"type": "string", "example": "密码重置成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{userId}/freeze": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "冻结用户账户",
+        "description": "管理员冻结用户账户，冻结后用户无法登录和使用系统。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "用户ID",
+            "schema": {"type": "string", "example": "200000001"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "冻结成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "用户账户已冻结"},
+                    "data": {"type": "string", "example": "用户账户已冻结"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{userId}/unfreeze": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "解冻用户账户",
+        "description": "管理员解冻用户账户。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "用户ID",
+            "schema": {"type": "string", "example": "200000001"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "解冻成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "用户账户已解冻"},
+                    "data": {"type": "string", "example": "用户账户已解冻"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parking-spaces": {
+      "post": {
+        "tags": ["车位管理"],
+        "summary": "创建车位",
+        "description": "管理员创建新车位。",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CreateParkingSpaceRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "创建车位成功"},
+                    "data": {"type": "string", "example": "创建车位成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["车位管理"],
+        "summary": "查询车位列表",
+        "description": "查询车位列表，支持按区域、状态、类型筛选。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "description": "所属区域",
+            "schema": {
+              "type": "string",
+              "enum": ["A区", "B区", "地下车库", "VIP区"]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "车位状态",
+            "schema": {
+              "type": "string",
+              "enum": ["available", "occupied", "fault", "maintenance"]
+            }
+          },
+          {
+            "name": "spaceType",
+            "in": "query",
+            "description": "车位类型",
+            "schema": {
+              "type": "string",
+              "enum": ["standard", "large", "disabled", "vip"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/ParkingSpaceManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parking-spaces/{spaceNo}": {
+      "get": {
+        "tags": ["车位管理"],
+        "summary": "查询车位详情",
+        "description": "根据车位编号查询车位详细信息。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "spaceNo",
+            "in": "path",
+            "required": true,
+            "description": "车位编号",
+            "schema": {"type": "string", "example": "A-001"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {"$ref": "#/components/schemas/ParkingSpaceManage"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["车位管理"],
+        "summary": "更新车位信息",
+        "description": "管理员更新车位信息。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "spaceNo",
+            "in": "path",
+            "required": true,
+            "description": "车位编号",
+            "schema": {"type": "string", "example": "A-001"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UpdateParkingSpaceRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "更新车位成功"},
+                    "data": {"type": "string", "example": "更新车位成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["车位管理"],
+        "summary": "删除车位",
+        "description": "管理员删除车位（仅限空闲状态的车位）。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "spaceNo",
+            "in": "path",
+            "required": true,
+            "description": "车位编号",
+            "schema": {"type": "string", "example": "A-001"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "删除车位成功"},
+                    "data": {"type": "string", "example": "删除车位成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parking-spaces/{spaceNo}/status": {
+      "put": {
+        "tags": ["车位管理"],
+        "summary": "更新车位状态",
+        "description": "管理员单独更新车位状态。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "spaceNo",
+            "in": "path",
+            "required": true,
+            "description": "车位编号",
+            "schema": {"type": "string", "example": "A-001"}
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true,
+            "description": "新状态",
+            "schema": {
+              "type": "string",
+              "enum": ["available", "occupied", "fault", "maintenance"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "更新车位状态成功"},
+                    "data": {"type": "string", "example": "更新车位状态成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parking-records": {
+      "get": {
+        "tags": ["停车记录管理"],
+        "summary": "查询停车记录列表",
+        "description": "查询停车记录列表，支持按用户、车位、车牌号、状态、时间范围筛选。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "spaceNo",
+            "in": "query",
+            "description": "车位编号",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "licensePlate",
+            "in": "query",
+            "description": "车牌号（模糊查询）",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "停车状态",
+            "schema": {
+              "type": "string",
+              "enum": ["parking", "completed", "overtime", "forced_leave"]
+            }
+          },
+          {
+            "name": "startTimeBegin",
+            "in": "query",
+            "description": "开始时间范围起始",
+            "schema": {"type": "string", "format": "date-time"}
+          },
+          {
+            "name": "startTimeEnd",
+            "in": "query",
+            "description": "开始时间范围结束",
+            "schema": {"type": "string", "format": "date-time"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/ParkingRecordManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parking-records/current": {
+      "get": {
+        "tags": ["停车记录管理"],
+        "summary": "查询当前正在停车的记录",
+        "description": "查询所有当前正在停车中的记录。",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/ParkingRecordManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parking-records/{recordNo}": {
+      "get": {
+        "tags": ["停车记录管理"],
+        "summary": "查询停车记录详情",
+        "description": "根据记录编号查询停车记录详细信息。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "recordNo",
+            "in": "path",
+            "required": true,
+            "description": "停车记录编号",
+            "schema": {"type": "string", "example": "PR20251017001"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {"$ref": "#/components/schemas/ParkingRecordManage"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parking-records/force-leave": {
+      "post": {
+        "tags": ["停车记录管理"],
+        "summary": "强制离场",
+        "description": "管理员强制结束用户的停车，释放车位。",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ForceLeaveRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "强制离场成功"},
+                    "data": {"type": "string", "example": "强制离场成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/financial/recharge-cards": {
+      "post": {
+        "tags": ["财务管理"],
+        "summary": "创建充值卡",
+        "description": "管理员创建充值卡。",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CreateRechargeCardRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "创建充值卡成功"},
+                    "data": {"type": "string", "example": "RC1729150200000"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["财务管理"],
+        "summary": "查询充值卡列表",
+        "description": "查询充值卡列表，支持按卡号、状态、使用者筛选。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "cardNo",
+            "in": "query",
+            "description": "卡号（模糊查询）",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "卡片状态",
+            "schema": {
+              "type": "string",
+              "enum": ["unused", "used", "expired"]
+            }
+          },
+          {
+            "name": "usedByUserId",
+            "in": "query",
+            "description": "使用者用户ID",
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/RechargeCardManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/financial/recharge-cards/{cardNo}": {
+      "delete": {
+        "tags": ["财务管理"],
+        "summary": "删除充值卡",
+        "description": "管理员删除充值卡（仅限未使用的卡）。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "cardNo",
+            "in": "path",
+            "required": true,
+            "description": "充值卡卡号",
+            "schema": {"type": "string", "example": "RC1729150200000"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "删除充值卡成功"},
+                    "data": {"type": "string", "example": "删除充值卡成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/financial/manual-recharge": {
+      "post": {
+        "tags": ["财务管理"],
+        "summary": "手动为用户充值",
+        "description": "管理员在特殊情况下直接为用户充值（不使用充值卡）。",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ManualRechargeRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "充值成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "手动充值成功"},
+                    "data": {"type": "string", "example": "手动充值成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/financial/recharge-records": {
+      "get": {
+        "tags": ["财务管理"],
+        "summary": "查询充值记录列表",
+        "description": "查询充值记录列表，支持按用户ID、时间范围筛选。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "startTime",
+            "in": "query",
+            "description": "开始时间",
+            "schema": {"type": "string", "format": "date-time"}
+          },
+          {
+            "name": "endTime",
+            "in": "query",
+            "description": "结束时间",
+            "schema": {"type": "string", "format": "date-time"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/RechargeRecordManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/financial/consumption-records": {
+      "get": {
+        "tags": ["财务管理"],
+        "summary": "查询消费记录列表",
+        "description": "查询消费记录列表，支持按用户ID、消费类型、时间范围筛选。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "consumptionType",
+            "in": "query",
+            "description": "消费类型",
+            "schema": {
+              "type": "string",
+              "enum": ["parking", "renew", "overtime"]
+            }
+          },
+          {
+            "name": "startTime",
+            "in": "query",
+            "description": "开始时间",
+            "schema": {"type": "string", "format": "date-time"}
+          },
+          {
+            "name": "endTime",
+            "in": "query",
+            "description": "结束时间",
+            "schema": {"type": "string", "format": "date-time"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/ConsumptionRecordManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/financial/statistics": {
+      "get": {
+        "tags": ["财务管理"],
+        "summary": "统计财务数据",
+        "description": "统计指定时间范围内的充值和消费数据。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "startTime",
+            "in": "query",
+            "description": "开始时间",
+            "schema": {"type": "string", "format": "date-time"}
+          },
+          {
+            "name": "endTime",
+            "in": "query",
+            "description": "结束时间",
+            "schema": {"type": "string", "format": "date-time"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "count": {"type": "integer", "description": "充值次数"},
+                        "total_amount": {"type": "number", "description": "充值总额"},
+                        "consumption_count": {"type": "integer", "description": "消费次数"},
+                        "consumption_amount": {"type": "number", "description": "消费总额"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/announcements": {
+      "post": {
+        "tags": ["公告管理"],
+        "summary": "创建公告",
+        "description": "管理员创建系统公告。",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CreateAnnouncementRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "创建公告成功"},
+                    "data": {"type": "integer", "format": "int64", "example": 1}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["公告管理"],
+        "summary": "查询公告列表",
+        "description": "查询公告列表，支持按类型、状态筛选。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "description": "公告类型",
+            "schema": {
+              "type": "string",
+              "enum": ["notice", "maintenance", "rule_change"]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "公告状态",
+            "schema": {
+              "type": "string",
+              "enum": ["published", "draft", "archived"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/AnnouncementManage"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/announcements/{id}": {
+      "get": {
+        "tags": ["公告管理"],
+        "summary": "查询公告详情",
+        "description": "根据公告ID查询公告详细信息。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "公告ID",
+            "schema": {"type": "integer", "format": "int64", "example": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "操作成功"},
+                    "data": {"$ref": "#/components/schemas/AnnouncementManage"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["公告管理"],
+        "summary": "更新公告",
+        "description": "管理员更新公告信息。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "公告ID",
+            "schema": {"type": "integer", "format": "int64", "example": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UpdateAnnouncementRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "更新公告成功"},
+                    "data": {"type": "string", "example": "更新公告成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["公告管理"],
+        "summary": "删除公告",
+        "description": "管理员删除公告。",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "公告ID",
+            "schema": {"type": "integer", "format": "int64", "example": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer", "example": 200},
+                    "message": {"type": "string", "example": "删除公告成功"},
+                    "data": {"type": "string", "example": "删除公告成功"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT令牌认证，格式：Bearer {token}（注意Bearer后面有空格）\n\n获取令牌：请先使用管理员账号调用 /api/auth/login 接口登录获取token"
+      }
+    },
+    "schemas": {
+      "DashboardStatistics": {
+        "type": "object",
+        "properties": {
+          "todayParkingUsers": {"type": "integer", "description": "今日停车用户数", "example": 15},
+          "currentOccupiedSpaces": {"type": "integer", "description": "当前占用车位数", "example": 8},
+          "todayIncome": {"type": "number", "format": "decimal", "description": "今日收入（元）", "example": 450.00},
+          "availableSpaces": {"type": "integer", "description": "空闲车位数", "example": 15},
+          "occupiedSpaces": {"type": "integer", "description": "占用车位数", "example": 8},
+          "faultSpaces": {"type": "integer", "description": "故障车位数", "example": 1},
+          "maintenanceSpaces": {"type": "integer", "description": "维护中车位数", "example": 1},
+          "totalSpaces": {"type": "integer", "description": "车位总数", "example": 25},
+          "totalUsers": {"type": "integer", "description": "注册用户总数", "example": 100},
+          "normalUsers": {"type": "integer", "description": "正常用户数", "example": 95},
+          "frozenUsers": {"type": "integer", "description": "冻结用户数", "example": 5}
+        }
+      },
+      "UserManage": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "userId": {"type": "string", "example": "200000001"},
+          "phone": {"type": "string", "example": "13912345678"},
+          "realName": {"type": "string", "example": "张三"},
+          "idCard": {"type": "string", "example": "110101199501011234"},
+          "gender": {"type": "string", "example": "男"},
+          "age": {"type": "integer", "example": 29},
+          "email": {"type": "string", "example": "zhangsan@email.com"},
+          "licensePlate": {"type": "string", "example": "京A12345"},
+          "balance": {"type": "number", "format": "decimal", "example": 500.00},
+          "role": {"type": "string", "example": "user"},
+          "status": {"type": "string", "example": "normal"},
+          "statusName": {"type": "string", "example": "正常"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "realName": {"type": "string", "example": "张三"},
+          "email": {"type": "string", "example": "zhangsan@email.com"},
+          "licensePlate": {"type": "string", "example": "京A12345"},
+          "balance": {"type": "number", "format": "decimal", "example": 500.00},
+          "status": {"type": "string", "enum": ["normal", "frozen"], "example": "normal"}
+        }
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "required": ["newPassword"],
+        "properties": {
+          "newPassword": {"type": "string", "example": "123456"}
+        }
+      },
+      "CreateParkingSpaceRequest": {
+        "type": "object",
+        "required": ["spaceNo", "spaceName", "spaceType", "area", "pricePerHour"],
+        "properties": {
+          "spaceNo": {"type": "string", "example": "A-010"},
+          "spaceName": {"type": "string", "example": "A区10号车位"},
+          "spaceType": {"type": "string", "enum": ["standard", "large", "disabled", "vip"], "example": "standard"},
+          "area": {"type": "string", "enum": ["A区", "B区", "地下车库", "VIP区"], "example": "A区"},
+          "pricePerHour": {"type": "number", "format": "decimal", "example": 5.00},
+          "description": {"type": "string", "example": "地面停车位"}
+        }
+      },
+      "UpdateParkingSpaceRequest": {
+        "type": "object",
+        "properties": {
+          "spaceName": {"type": "string"},
+          "spaceType": {"type": "string", "enum": ["standard", "large", "disabled", "vip"]},
+          "area": {"type": "string", "enum": ["A区", "B区", "地下车库", "VIP区"]},
+          "pricePerHour": {"type": "number", "format": "decimal"},
+          "status": {"type": "string", "enum": ["available", "occupied", "fault", "maintenance"]},
+          "description": {"type": "string"}
+        }
+      },
+      "ParkingSpaceManage": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "spaceNo": {"type": "string", "example": "A-001"},
+          "spaceName": {"type": "string", "example": "A区1号车位"},
+          "spaceType": {"type": "string", "example": "standard"},
+          "spaceTypeName": {"type": "string", "example": "标准车位"},
+          "area": {"type": "string", "example": "A区"},
+          "pricePerHour": {"type": "number", "format": "decimal", "example": 5.00},
+          "status": {"type": "string", "example": "available"},
+          "statusName": {"type": "string", "example": "空闲"},
+          "description": {"type": "string", "example": "地面停车位，靠近出口"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ParkingRecordManage": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "recordNo": {"type": "string", "example": "PR20251017001"},
+          "userId": {"type": "string", "example": "200000001"},
+          "userName": {"type": "string", "example": "张三"},
+          "spaceNo": {"type": "string", "example": "A-003"},
+          "spaceName": {"type": "string", "example": "A区3号车位"},
+          "licensePlate": {"type": "string", "example": "京A12345"},
+          "startTime": {"type": "string", "format": "date-time"},
+          "endTime": {"type": "string", "format": "date-time", "nullable": true},
+          "plannedHours": {"type": "integer", "example": 8},
+          "actualHours": {"type": "integer", "nullable": true},
+          "plannedFee": {"type": "number", "format": "decimal", "example": 40.00},
+          "actualFee": {"type": "number", "format": "decimal", "nullable": true},
+          "overtimeFee": {"type": "number", "format": "decimal", "example": 0.00},
+          "status": {"type": "string", "example": "parking"},
+          "statusName": {"type": "string", "example": "停车中"},
+          "remark": {"type": "string"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ForceLeaveRequest": {
+        "type": "object",
+        "required": ["recordNo"],
+        "properties": {
+          "recordNo": {"type": "string", "example": "PR20251017001"},
+          "remark": {"type": "string", "example": "违规停车，强制离场"}
+        }
+      },
+      "CreateRechargeCardRequest": {
+        "type": "object",
+        "required": ["amount", "expireTime"],
+        "properties": {
+          "amount": {"type": "number", "format": "decimal", "example": 100.00},
+          "expireTime": {"type": "string", "format": "date-time", "example": "2025-12-31T23:59:59"}
+        }
+      },
+      "RechargeCardManage": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "cardNo": {"type": "string", "example": "RC1729150200000"},
+          "amount": {"type": "number", "format": "decimal", "example": 100.00},
+          "status": {"type": "string", "example": "unused"},
+          "statusName": {"type": "string", "example": "未使用"},
+          "usedByUserId": {"type": "string", "nullable": true},
+          "usedByUserName": {"type": "string", "nullable": true},
+          "usedTime": {"type": "string", "format": "date-time", "nullable": true},
+          "createdBy": {"type": "string", "example": "100000001"},
+          "createdByName": {"type": "string", "example": "系统管理员"},
+          "expireTime": {"type": "string", "format": "date-time", "example": "2025-12-31T23:59:59"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ManualRechargeRequest": {
+        "type": "object",
+        "required": ["userId", "amount"],
+        "properties": {
+          "userId": {"type": "string", "example": "200000001"},
+          "amount": {"type": "number", "format": "decimal", "example": 100.00},
+          "remark": {"type": "string", "example": "特殊情况手动充值"}
+        }
+      },
+      "RechargeRecordManage": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "recordNo": {"type": "string", "example": "RR20251001001"},
+          "userId": {"type": "string", "example": "200000001"},
+          "userName": {"type": "string", "example": "张三"},
+          "cardNo": {"type": "string", "example": "RC20251001001"},
+          "amount": {"type": "number", "format": "decimal", "example": 100.00},
+          "balanceBefore": {"type": "number", "format": "decimal", "example": 0.00},
+          "balanceAfter": {"type": "number", "format": "decimal", "example": 100.00},
+          "rechargeTime": {"type": "string", "format": "date-time"},
+          "createTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ConsumptionRecordManage": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "recordNo": {"type": "string", "example": "CR20251016001"},
+          "userId": {"type": "string", "example": "200000001"},
+          "userName": {"type": "string", "example": "张三"},
+          "consumptionType": {"type": "string", "example": "parking"},
+          "consumptionTypeName": {"type": "string", "example": "停车"},
+          "amount": {"type": "number", "format": "decimal", "example": 20.00},
+          "balanceBefore": {"type": "number", "format": "decimal", "example": 760.00},
+          "balanceAfter": {"type": "number", "format": "decimal", "example": 740.00},
+          "parkingRecordNo": {"type": "string", "example": "PR20251016001"},
+          "description": {"type": "string", "example": "A区停车4小时"},
+          "consumptionTime": {"type": "string", "format": "date-time"},
+          "createTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "CreateAnnouncementRequest": {
+        "type": "object",
+        "required": ["title", "content", "type"],
+        "properties": {
+          "title": {"type": "string", "example": "停车场系统维护通知"},
+          "content": {"type": "string", "example": "系统将于本周六凌晨2:00-4:00进行维护，届时将暂停服务。"},
+          "type": {"type": "string", "enum": ["notice", "maintenance", "rule_change"], "example": "maintenance"}
+        }
+      },
+      "UpdateAnnouncementRequest": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "content": {"type": "string"},
+          "type": {"type": "string", "enum": ["notice", "maintenance", "rule_change"]},
+          "status": {"type": "string", "enum": ["published", "draft", "archived"]}
+        }
+      },
+      "AnnouncementManage": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "title": {"type": "string", "example": "停车场系统上线公告"},
+          "content": {"type": "string", "example": "尊敬的用户：我们的停车场管理系统已正式上线！..."},
+          "type": {"type": "string", "example": "notice"},
+          "typeName": {"type": "string", "example": "通知"},
+          "status": {"type": "string", "example": "published"},
+          "statusName": {"type": "string", "example": "已发布"},
+          "publishTime": {"type": "string", "format": "date-time"},
+          "createdBy": {"type": "string", "example": "100000001"},
+          "createdByName": {"type": "string", "example": "系统管理员"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      }
+    }
+  }
+}
+

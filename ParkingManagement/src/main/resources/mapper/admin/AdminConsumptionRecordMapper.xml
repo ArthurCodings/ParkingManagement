@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.admin.mapper.AdminConsumptionRecordMapper">
+
+    <!-- 查询消费记录列表（包含用户姓名） -->
+    <select id="selectConsumptionRecordList" resultType="map">
+        SELECT 
+            cr.*,
+            u.real_name as user_name
+        FROM consumption_record cr
+        LEFT JOIN user u ON cr.user_id = u.user_id
+        WHERE 1=1
+        <if test="query.userId != null and query.userId != ''">
+            AND cr.user_id = #{query.userId}
+        </if>
+        <if test="query.consumptionType != null and query.consumptionType != ''">
+            AND cr.consumption_type = #{query.consumptionType}
+        </if>
+        <if test="query.startTime != null">
+            AND cr.consumption_time &gt;= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND cr.consumption_time &lt;= #{query.endTime}
+        </if>
+        ORDER BY cr.consumption_time DESC
+    </select>
+
+    <!-- 根据用户ID查询消费记录 -->
+    <select id="selectByUserId" resultType="map">
+        SELECT 
+            cr.*,
+            u.real_name as user_name
+        FROM consumption_record cr
+        LEFT JOIN user u ON cr.user_id = u.user_id
+        WHERE cr.user_id = #{userId}
+        ORDER BY cr.consumption_time DESC
+    </select>
+
+    <!-- 统计今日收入 -->
+    <select id="sumTodayIncome" resultType="map">
+        SELECT 
+            COUNT(*) as count,
+            COALESCE(SUM(amount), 0) as total_amount
+        FROM consumption_record
+        WHERE DATE(consumption_time) = CURDATE()
+    </select>
+
+    <!-- 统计消费总额 -->
+    <select id="sumConsumptionAmount" resultType="map">
+        SELECT 
+            COUNT(*) as count,
+            COALESCE(SUM(amount), 0) as total_amount
+        FROM consumption_record
+        WHERE 1=1
+        <if test="startTime != null and startTime != ''">
+            AND consumption_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND consumption_time &lt;= #{endTime}
+        </if>
+    </select>
+
+    <!-- 按日期统计收入 -->
+    <select id="sumIncomeByDate" resultType="map">
+        SELECT 
+            DATE(consumption_time) as date,
+            COUNT(*) as count,
+            COALESCE(SUM(amount), 0) as total_amount
+        FROM consumption_record
+        WHERE DATE(consumption_time) BETWEEN #{startDate} AND #{endDate}
+        GROUP BY DATE(consumption_time)
+        ORDER BY date DESC
+    </select>
+
+</mapper>
+

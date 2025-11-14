@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="syx.admin.mapper.AdminUserMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="UserResultMap" type="syx.common.login.entity.User">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="phone" property="phone"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="id_card" property="idCard"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="email" property="email"/>
+        <result column="license_plate" property="licensePlate"/>
+        <result column="balance" property="balance"/>
+        <result column="role" property="role"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询所有用户（支持条件筛选） -->
+    <select id="selectUserList" resultMap="UserResultMap">
+        SELECT * FROM user
+        WHERE 1=1
+        <if test="query.userId != null and query.userId != ''">
+            AND user_id = #{query.userId}
+        </if>
+        <if test="query.phone != null and query.phone != ''">
+            AND phone LIKE CONCAT('%', #{query.phone}, '%')
+        </if>
+        <if test="query.realName != null and query.realName != ''">
+            AND real_name LIKE CONCAT('%', #{query.realName}, '%')
+        </if>
+        <if test="query.licensePlate != null and query.licensePlate != ''">
+            AND license_plate LIKE CONCAT('%', #{query.licensePlate}, '%')
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据用户ID查询用户详情 -->
+    <select id="selectUserByUserId" resultMap="UserResultMap">
+        SELECT * FROM user WHERE user_id = #{userId}
+    </select>
+
+    <!-- 更新用户信息 -->
+    <update id="updateUser">
+        UPDATE user
+        <set>
+            <if test="realName != null and realName != ''">
+                real_name = #{realName},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="licensePlate != null and licensePlate != ''">
+                license_plate = #{licensePlate},
+            </if>
+            <if test="balance != null">
+                balance = #{balance},
+            </if>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 更新用户密码 -->
+    <update id="updateUserPassword">
+        UPDATE user SET password = #{newPassword}, update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 更新用户余额 -->
+    <update id="updateUserBalance">
+        UPDATE user SET balance = #{balance}, update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 更新用户状态 -->
+    <update id="updateUserStatus">
+        UPDATE user SET status = #{status}, update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 统计用户数量 -->
+    <select id="countUsers" resultType="int">
+        SELECT COUNT(*) FROM user
+        WHERE role = 'user'
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <!-- 统计用户状态分布 -->
+    <select id="countUsersByStatus" resultType="map">
+        SELECT status, COUNT(*) as count
+        FROM user
+        WHERE role = 'user'
+        GROUP BY status
+    </select>
+
+</mapper>
+

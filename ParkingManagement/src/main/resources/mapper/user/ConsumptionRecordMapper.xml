@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="syx.user.mapper.ConsumptionRecordMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="ConsumptionRecordResultMap" type="syx.user.entity.ConsumptionRecord">
+        <id property="id" column="id"/>
+        <result property="recordNo" column="record_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="consumptionType" column="consumption_type"/>
+        <result property="amount" column="amount"/>
+        <result property="balanceBefore" column="balance_before"/>
+        <result property="balanceAfter" column="balance_after"/>
+        <result property="parkingRecordNo" column="parking_record_no"/>
+        <result property="description" column="description"/>
+        <result property="consumptionTime" column="consumption_time"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    
+    <!-- 插入消费记录 -->
+    <insert id="insert">
+        INSERT INTO consumption_record (
+            record_no, user_id, consumption_type, amount,
+            balance_before, balance_after, parking_record_no,
+            description, consumption_time
+        ) VALUES (
+            #{recordNo}, #{userId}, #{consumptionType}, #{amount},
+            #{balanceBefore}, #{balanceAfter}, #{parkingRecordNo},
+            #{description}, #{consumptionTime}
+        )
+    </insert>
+    
+</mapper>
+
